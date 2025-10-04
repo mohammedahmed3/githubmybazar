@@ -1,0 +1,7 @@
+.name-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  
+  /* Inherits all styles from Login.css */
