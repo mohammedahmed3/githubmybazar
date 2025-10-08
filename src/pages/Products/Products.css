@@ -2,26 +2,8 @@
     min-height: 100vh;
     background-color: #f8f9fa;
   }
-  
-  /* Sticky Header */
-  .products-header {
-    background: linear-gradient(135deg, #0F9DAD 0%, #006D8F 100%);
-    color: white;
-    padding: 1rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-  }
-  
-  .header-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 1rem;
-  }
+
+
   
   .logo {
     cursor: pointer;
@@ -49,19 +31,6 @@
     border-radius: 6px;
     transition: all 0.3s ease;
     font-size: 0.95rem;
-  }
-  
-  .navigation button:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-  
-  .navigation button.active {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  
-  .cart-button {
-    background: rgba(255, 255, 255, 0.15) !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
   }
   
   /* Main Container */

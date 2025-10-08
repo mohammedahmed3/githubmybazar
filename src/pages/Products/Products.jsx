@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Header from '../../components/Header';
+import Logo from "../../components/common/Logo";
 import './Products.css';
 
 const Products = () => {
@@ -238,23 +240,7 @@ const Products = () => {
   return (
     <div className="products-page">
       {/* Sticky Header */}
-      <header className="products-header">
-        <div className="header-content">
-          <div className="logo" onClick={() => handleNavigation('')}>
-            <span className="logo-text">Big Bazzar</span>
-          </div>
-          
-          <nav className="navigation">
-            <button onClick={() => handleNavigation('')}>Home</button>
-            <button className="active">Shop</button>
-            <button onClick={() => handleNavigation('contact')}>Contact</button>
-            <button className="cart-button" onClick={() => alert(`Cart items: ${cart.length}`)}>
-              🛒 Cart ({cart.length})
-            </button>
-            <button onClick={() => handleNavigation('login')}>Login</button>
-          </nav>
-        </div>
-      </header>
+      <Header Logo = {Logo}/>
 
       <div className="products-container">
         {/* Sidebar Filters */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
+import Header from '../../components/Header';
+import Logo from "../../components/common/Logo";
 import './ContactPage.css';
 
 const ContactPage = () => {
@@ -52,18 +53,7 @@ const ContactPage = () => {
   return (
     <div className="contact-page">
       {/* Header */}
-      <header className="contact-header">
-        <div className="container">
-          <div className="contact-nav">
-            <div className="contact-logo" onClick={handleGoHome}>
-              <span className="logo-text">Big Bazzar</span>
-            </div>
-            <button className="back-home" onClick={handleGoHome}>
-              ← Back to Home
-            </button>
-          </div>
-        </div>
-      </header>
+      <Header Logo = {Logo}/>
 
       {/* Main Content */}
       <main className="contact-main">

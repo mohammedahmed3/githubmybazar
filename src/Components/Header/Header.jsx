@@ -1,10 +1,15 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import Logo from '../common/Logo';
-import './Header.css';
+import React, { useState } from "react";
+import { MenuIcon, XIcon } from "@heroicons/react/outline";
+import { useNavigate } from "react-router-dom";
 
-const Header = () => {
+
+export default function Header({ Logo }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  
+  const handleNavigation = (path) => {
+    navigate(path);
+  }
 
   const handleLoginClick = () => {
     navigate('/login');
@@ -17,45 +22,69 @@ const Header = () => {
   }
 
   return (
-    <header className="header">
-      <div className="container">
-        <div className="header-content">
+    <header className="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-white/30 border-b border-white/20 shadow-sm">
+      <nav className="container mx-auto px-6 py-3 flex items-center justify-between">
+        {/* Logo */}
+        <div className="flex items-center">
           <Logo />
-          <nav className="navigation">
-            <ul className="nav-links">
-              <li><a href="#categories" onClick={handleProducts}
-              >Categories</a></li>
-              <li><a href="#deals">Deals</a></li>
-              <li><a href="#new-arrivals">New Arrivals</a></li>
-              <li><a href="#stores">Stores</a></li>
-              <button onClick={handleContactClick} className="nav-button">
-                  Contact Us
-                </button>
-            </ul>
-          </nav>
-          <div className="header-actions">
-            <div className="search-bar">
-              <input type="text" placeholder="Search" />
-            </div>
-            <div className="currency-selector">
-              <select>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-              </select>
-            </div>
-            <button className="login-btn" onClick={handleLoginClick}>
-              Login
-            </button>
-            <div className="icons">
-              <span className="cart-icon">🛒</span>
-              <span className="seller-icon">👤</span>
-            </div>
-          </div>
         </div>
-      </div>
+
+        {/* Hamburger Icon */}
+        <button
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="lg:hidden p-2 text-gray-700 hover:text-gray-900 focus:outline-none z-50"
+        >
+          {isMenuOpen ? (
+            <XIcon className="h-6 w-6" />
+          ) : (
+            <MenuIcon className="h-6 w-6" />
+          )}
+        </button>
+
+        {/* Navigation Links */}
+        <div
+          className={`${
+            isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
+          } lg:opacity-100 lg:visible transition-all duration-300 lg:flex lg:space-x-8
+          absolute lg:static top-0 left-0 w-full lg:w-auto h-screen lg:h-auto 
+          flex flex-col lg:flex-row items-center justify-center
+          bg-white/30 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none`}
+        >
+          <a
+            href="#home"
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+            onClick={handleProducts}
+          >
+            Categories
+          </a>
+          <a
+            href=""
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+            onClick={handleContactClick}
+          >
+            Contact Us
+          </a>
+          <a
+            href="/login"
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+            onClick={handleLoginClick}
+          >
+            Login
+          </a>
+          <a
+            href="#cart"
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+          >
+            🛒
+          </a>
+          <a
+            href="#user"
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+          >
+            👤
+          </a>
+        </div>
+      </nav>
     </header>
   );
-};
-
-export default Header;
+}
