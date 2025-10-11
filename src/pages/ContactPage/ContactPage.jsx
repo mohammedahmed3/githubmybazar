@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
-import Logo from "../../components/common/Logo";
 import './ContactPage.css';
 
 const ContactPage = () => {
@@ -52,9 +50,6 @@ const ContactPage = () => {
 
   return (
     <div className="contact-page">
-      {/* Header */}
-      <Header Logo = {Logo}/>
-
       {/* Main Content */}
       <main className="contact-main">
         <div className="container">

@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
-import Logo from "../../components/common/Logo";
 import './Products.css';
 
 const Products = () => {
@@ -239,8 +237,6 @@ const Products = () => {
 
   return (
     <div className="products-page">
-      {/* Sticky Header */}
-      <Header Logo = {Logo}/>
 
       <div className="products-container">
         {/* Sidebar Filters */}

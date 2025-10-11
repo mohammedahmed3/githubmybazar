@@ -14,6 +14,9 @@ export default function Header({ Logo }) {
   const handleLoginClick = () => {
     navigate('/login');
   };
+  const handleCategories = () => {
+    navigate("/categories");
+  }
   const handleContactClick = () => {
     navigate('/contact');
   };
@@ -53,9 +56,16 @@ export default function Header({ Logo }) {
           <a
             href="#home"
             className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
-            onClick={handleProducts}
+            onClick={handleCategories}
           >
             Categories
+          </a>
+          <a
+            href="#home"
+            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+            onClick={handleProducts}
+          >
+            Products
           </a>
           <a
             href=""
@@ -65,21 +75,15 @@ export default function Header({ Logo }) {
             Contact Us
           </a>
           <a
-            href="/login"
-            className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
-            onClick={handleLoginClick}
-          >
-            Login
-          </a>
-          <a
             href="#cart"
             className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
           >
             🛒
           </a>
           <a
-            href="#user"
+            href="/login"
             className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
+            onClick={handleLoginClick}
           >
             👤
           </a>

@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
-import Logo from "../../components/common/Logo"
 import './AuthPage.css';
 
 const AuthPage = () => {
@@ -52,8 +50,6 @@ const AuthPage = () => {
 
   return (
     <div className="auth-page">
-      {/* Header */}
-      <Header Logo = {Logo}/>
 
       {/* Main Content */}
       <main className="auth-main">
