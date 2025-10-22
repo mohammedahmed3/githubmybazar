@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { MenuIcon, XIcon } from "@heroicons/react/outline";
 import { useNavigate } from "react-router-dom";
+import { User, ShoppingCart } from "lucide-react";
 
 
 export default function Header({ Logo }) {
@@ -78,14 +79,14 @@ export default function Header({ Logo }) {
             href="#cart"
             className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
           >
-            🛒
+            <ShoppingCart />
           </a>
           <a
             href="/login"
             className="block py-2 px-4 text-gray-800 hover:text-blue-600 transition"
             onClick={handleLoginClick}
           >
-            👤
+            <User />
           </a>
         </div>
       </nav>
