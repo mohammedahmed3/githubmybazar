@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AuthPage.css';
+import { supabase } from '../../services/supabase-client'
+
 
 const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -10,7 +12,7 @@ const AuthPage = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    userType: 'shopper'
+    userType: 'customer'
   });
   const navigate = useNavigate();
 
@@ -22,7 +24,7 @@ const AuthPage = () => {
       email: '',
       password: '',
       confirmPassword: '',
-      userType: 'shopper'
+      userType: 'customer'
     });
   };
 
@@ -33,16 +35,63 @@ const AuthPage = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (isLogin) {
-      console.log('Login data:', { email: formData.email, password: formData.password });
-      alert('Login functionality would be implemented here!');
+      // --- LOGIN LOGIC ---
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (error) {
+        alert('Login failed: ' + error.message);
+        console.error(error);
+      } else {
+        alert('Login successful!');
+        console.log('Session:', data);
+        navigate('/products'); // Example redirect
+      }
+
     } else {
-      console.log('Signup data:', formData);
-      alert('Signup functionality would be implemented here!');
+      // --- SIGNUP LOGIC ---
+      if (formData.password !== formData.confirmPassword) {
+        alert('Passwords do not match!');
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          data: {
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+            user_type: formData.userType, // 'customer' or 'seller'
+          },
+        },
+    });
+
+    if (error) {
+      alert('Signup failed: ' + error.message);
+      console.error(error);
+    } else {
+      alert('Signup successful! Please check your email for confirmation.');
+      console.log('User:', data);
+      navigate('/products');
     }
-  };
+  }
+};
+
+const handleGoogleLogin = async () => {
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin + '/dashboard' },
+  });
+  if (error) console.error(error);
+};
+
 
   const handleGoHome = () => {
     navigate('/');
@@ -139,7 +188,7 @@ const AuthPage = () => {
                       onChange={handleChange}
                       className="form-input"
                     >
-                      <option value="shopper">I want to shop</option>
+                      <option value="customer">I want to shop</option>
                       <option value="seller">I want to sell</option>
                     </select>
                   </div>
@@ -202,7 +251,7 @@ const AuthPage = () => {
               </div>
 
               <div className="social-buttons">
-                <button type="button" className="social-button google">
+                <button type="button" className="social-button google" onClick={handleGoogleLogin}>
                   <span className="social-icon">🔍</span>
                   Google
                 </button>
