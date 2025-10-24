@@ -49,9 +49,8 @@ const AuthPage = () => {
         alert('Login failed: ' + error.message);
         console.error(error);
       } else {
-        alert('Login successful!');
         console.log('Session:', data);
-        navigate('/products'); // Example redirect
+        navigate('/dash');
       }
 
     } else {

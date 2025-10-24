@@ -1,11 +1,13 @@
 import React from 'react';
 import Hero from '../../components/Hero';
+import Whatsapp from '../../Components/Whatsapp';
 import './LandingPage.css';
 
 const LandingPage = () => {
   return (
     <div className="landing-page">
       <Hero/>
+      <Whatsapp />
     </div>
   );
 };
