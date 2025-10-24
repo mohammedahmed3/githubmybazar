@@ -12,6 +12,8 @@ import Layout from './Components/Layout/Layout';
 import Dashboard from './pages/Dashboard/Dashboard';
 import ProtectedRoute from './Components/ProtectedRoute';
 import VendorRegistration from './pages/VendorRegistration/VendorRegistration';
+import Profile from './pages/Dashboard/Profile';
+import ProductDetails from './pages/ProductDetails/ProductDetails';
 
 
 function App() {
@@ -30,6 +32,8 @@ function App() {
               </ProtectedRoute>} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/vendor-registration" element={<VendorRegistration />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path ="/product/:id" element={<ProductDetails />} />
           </Route>
         </Routes>
       </div>
