@@ -1,5 +1,5 @@
 // test-rls.js
-import { supabase } from "./supabase-client.js";
+import { supabase } from "../../frontend/supabase-client.js";
 
 // Test users — replace with actual test accounts in Supabase Auth
 const testUsers = {
