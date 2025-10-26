@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 const WhatsAppFloat = () => {
   const [showTooltip, setShowTooltip] = useState(false);
 
-  const phone = "15199912869";
+  const phone = "1234567890";
   const message = `[Filling out the fields below is required for Big Bazzaar to process your request!]
   
 Hi, I’m interested in becoming a seller on Big Bazzaar.
