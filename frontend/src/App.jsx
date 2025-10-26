@@ -9,6 +9,11 @@ import Header from './components/Header';
 import Categories from './pages/Categories/Categories';
 import CategoryDetails from './pages/CategoryDetails/CategoryDetails';
 import Layout from './Components/Layout/Layout';
+import Dashboard from './pages/Dashboard/Dashboard';
+import ProtectedRoute from './Components/ProtectedRoute';
+import VendorRegistration from './pages/VendorRegistration/VendorRegistration';
+import Profile from './pages/Dashboard/Profile';
+import ProductDetails from './pages/ProductDetails/ProductDetails';
 
 
 function App() {
@@ -21,7 +26,14 @@ function App() {
             <Route path = '/products' element = {<Products />} />
             <Route path = '/categories' element = {<Categories/>} />
             <Route path="/category/:slug" element={<CategoryDetails/>} />
+            <Route path = "/dash" element = {
+              <ProtectedRoute>
+                <Dashboard/> 
+              </ProtectedRoute>} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/vendor-registration" element={<VendorRegistration />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path ="/product/:id" element={<ProductDetails />} />
           </Route>
         </Routes>
       </div>
