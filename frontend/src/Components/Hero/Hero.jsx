@@ -2,6 +2,10 @@ import React from 'react';
 import Button from '../common/Logo/Button';
 import './Hero.css';
 
+const handleOnBoardClick = () => {
+    window.open('/vendor-registration', '_blank');
+  };
+
 const Hero = () => {
   return (
     <section className="hero">
@@ -14,7 +18,7 @@ const Hero = () => {
             <Button variant="primary" size="large">
               Shop Now
             </Button>
-            <Button variant="secondary" size="large">
+            <Button variant="secondary" size="large" onClick={handleOnBoardClick}>
               Join As Seller
             </Button>
           </div>

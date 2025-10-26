@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { supabase } from '../../services/supabase-client'
+
+
 const VendorRegistration = () => {
   const [formData, setFormData] = useState({
     businessName: '',
@@ -69,15 +72,74 @@ const VendorRegistration = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Vendor registration data:', formData);
-      alert('Thank you for your interest! Our team will contact you within 24 hours.');
-      setIsSubmitting(false);
-      navigate('/');
-    }, 2000);
-  };
+
+    try {
+      
+      const {
+          data: { user },
+          error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) {
+        alert('❌ User must be authenticated before submitting form. Please try again after signed in.');
+        throw new userError;
+    }
+      if (!user) {
+        alert('❌ User must be authenticated before submitting form. Please try again after signed in.');
+        throw new Error("User not logged in.");
+    }
+
+      const { data, error } = await supabase
+        .from('sellers')
+        .insert([{
+          user_id: user.id,
+          business_name: formData.businessName,
+          business_type: formData.businessType,
+          full_name: formData.contactPerson,
+          email: formData.email,
+          phone: formData.phone,
+          business_address: formData.address,
+          gst_number: formData.gstNumber,
+          product_category: formData.productCategories,
+          business_description: formData.businessDescription,
+          years_in_business: parseInt(formData.yearsInBusiness) || 0,
+          website_url: formData.website,
+          social_media_link: formData.socialMedia,
+          created_at: new Date().toISOString()
+        }]);
+
+      if (error) throw error;
+
+      alert('✅ Thank you for your interest! Our team will contact you within 24 hours.');
+      console.log('Vendor registration saved:', data);
+
+      setFormData({
+        businessName: '',
+        businessType: '',
+        contactPerson: '',
+        email: '',
+        phone: '',
+        address: '',
+        gstNumber: '',
+        productCategories: [],
+        businessDescription: '',
+        yearsInBusiness: '',
+        website: '',
+        socialMedia: '',
+        bankAccountNumber: '',
+        ifscCode: '',
+        termsAccepted: false
+    });
+
+    navigate('/dash');
+  } catch (err) {
+    console.error('Error submitting vendor registration:', err.message);
+    alert('❌ Something went wrong while submitting your form. Please try again.');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   const nextStep = () => setCurrentStep(prev => prev + 1);
   const prevStep = () => setCurrentStep(prev => prev - 1);

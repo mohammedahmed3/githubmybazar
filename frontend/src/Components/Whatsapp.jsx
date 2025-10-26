@@ -3,8 +3,33 @@ import React, { useState } from 'react';
 const WhatsAppFloat = () => {
   const [showTooltip, setShowTooltip] = useState(false);
 
+  const phone = "15199912869";
+  const message = `[Filling out the fields below is required for Big Bazzaar to process your request!]
+  
+Hi, I’m interested in becoming a seller on Big Bazzaar.
+
+Here are my business details for verification:
+
+1. Business Name:
+2. Business Type:
+3. Contact Person:
+4. Email Address:
+5. Phone Number:
+6. Years in Business:
+7. Business Address:
+8. GST Number (if applicable):
+9. Product Categories:
+10. Business Description:
+11. Website (if any):
+12. Social Media Links (if any - Instagram, Facebook, etc.):
+
+Please let me know if any additional information is required. Thank you!`;
+
+  const encodedMessage = encodeURIComponent(message);
+  const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;
+
   const handleWhatsAppClick = () => {
-    window.open('/vendor-registration', '_blank');
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
   };
 
   return (
