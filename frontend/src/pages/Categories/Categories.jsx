@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { supabase } from '../../services/supabase-client'
 
 const Categories = () => {
   const [categories, setCategories] = useState([]);
@@ -12,34 +12,21 @@ const Categories = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const { data } = await axios.get("https://dummyjson.com/products/categories");
+        // Fetch categories from your database
+        const { data, error } = await supabase.from("categories").select("*");
+        if (error) throw error;
 
-        // Handle both string and object types
-        const parsedCategories = data.map((cat) => {
-          if (typeof cat === "string") return { name: cat, slug: cat };
-          if (typeof cat === "object")
-            return { name: cat.name || cat.slug, slug: cat.slug || cat.name };
-          return { name: String(cat), slug: String(cat) };
+        // Map categories and get public image URLs from bucket
+        const categoriesWithImages = data.map((cat) => {
+          const slug = cat.name.toLowerCase().replace(/\s+/g, "-");
+
+          // Assuming bucket name is 'category-images' and file names match slug
+          const { publicURL } = supabase.storage
+            .from("category-images")
+            .getPublicUrl(`${slug}.jpg`);
+
+          return { ...cat, slug, image: publicURL || "https://picsum.photos/300" };
         });
-
-        const categoriesWithImages = await Promise.all(
-          parsedCategories.map(async (category) => {
-            try {
-              const { data: catData } = await axios.get(
-                `https://dummyjson.com/products/category/${encodeURIComponent(category.slug)}`
-              );
-
-              const image =
-                catData.products && catData.products.length > 0
-                  ? catData.products[0].thumbnail
-                  : "https://via.placeholder.com/300";
-
-              return { ...category, image };
-            } catch (err) {
-              return { ...category, image: "https://via.placeholder.com/300" };
-            }
-          })
-        );
 
         setCategories(categoriesWithImages);
         setFiltered(categoriesWithImages);
