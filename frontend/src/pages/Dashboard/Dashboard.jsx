@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
   User,
@@ -12,13 +12,83 @@ import {
   Bell,
   Star,
 } from "lucide-react";
+import { supabase } from "../../services/supabase-client";
+import AdminDashboard from "../AdminDashboard/AdminDashboard";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const [userData, setUserData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (!user) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        // Fetch complete profile data in one call
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+        if (error) {
+          console.error('Error fetching profile:', error);
+          // Create fallback user data object
+          setUserData({
+            full_name: user.email?.split("@")[0] || "User",
+            email: user.email,
+            phone: "",
+            address: "",
+            role: "customer",
+            created_at: user.created_at
+          });
+          console.log(userData);
+        } else {
+          // Combine auth user data with profile data
+          setUserData({
+            ...profile,
+            email: user.email,
+            created_at: profile.created_at || user.created_at
+          });
+        }
+      } catch (error) {
+        console.error('Unexpected error:', error);
+        setUserData({
+          full_name: user.email?.split("@")[0] || "User",
+          email: user.email,
+          phone: "",
+          address: "",
+          role: "",
+          created_at: user.created_at
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [user]);
 
   const handleLogout = () => {
     logout();
   };
+
+  // Check if user is admin
+  const isAdmin = userData?.role === 'admin';
+  
+  // Get display name with fallback
+  const displayName = userData?.first_name || userData?.email?.split("@")[0] || "User";
+  
+  // Get member since date
+  const memberSince = userData?.created_at 
+    ? new Date(userData.created_at).toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long' 
+      })
+    : 'January 2024';
 
   // Mock data
   const stats = [
@@ -33,6 +103,34 @@ export default function Dashboard() {
     { id: 'ORD-2452', date: 'Oct 12, 2024', status: 'Processing', amount: '$89.99', items: 1 },
     { id: 'ORD-2453', date: 'Oct 10, 2024', status: 'Shipped', amount: '$324.50', items: 5 }
   ];
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen bg-gradient-to-br from-teal-50 via-blue-50 to-white">
+        <aside className="w-64 bg-white/80 backdrop-blur-xl shadow-lg border-r border-teal-100/50 p-6 flex flex-col justify-between">
+          <div>
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
+                Big Bazzar
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">Dashboard</p>
+            </div>
+          </div>
+        </aside>
+        <main className="flex-1 p-8 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto"></div>
+            <p className="mt-4 text-gray-600">Loading dashboard...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Show Admin Dashboard if user is admin, otherwise User Dashboard
+  if (isAdmin) {
+    return <AdminDashboard />;
+  }
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-teal-50 via-blue-50 to-white">
@@ -88,7 +186,7 @@ export default function Dashboard() {
         {/* Welcome Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            Welcome back, {user?.email ? user.email.split("@")[0] : "User"}! 👋
+            Welcome back, {displayName}! 👋
           </h1>
           <p className="text-gray-600">Here's what's happening with your account today.</p>
         </div>
@@ -119,16 +217,24 @@ export default function Dashboard() {
             </h2>
             <div className="space-y-3 text-gray-600">
               <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="font-medium text-gray-800">Name:</span>
+                <span>{displayName}</span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="font-medium text-gray-800">Email:</span>
-                <span>{user?.email}</span>
+                <span>{userData?.email}</span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="font-medium text-gray-800">Phone:</span>
+                <span>{userData?.phone || "Not set"}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="font-medium text-gray-800">Member Since:</span>
-                <span>January 2024</span>
+                <span>{memberSince}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
-                <span className="font-medium text-gray-800">Membership:</span>
-                <span className="bg-gradient-to-r from-teal-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium">Gold Member</span>
+                <span className="font-medium text-gray-800">Role:</span>
+                <span className="capitalize">{userData?.role || "customer"}</span>
               </div>
               <div className="flex justify-between py-2">
                 <span className="font-medium text-gray-800">Loyalty Points:</span>

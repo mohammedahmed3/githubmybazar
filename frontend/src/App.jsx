@@ -14,6 +14,9 @@ import ProtectedRoute from './Components/ProtectedRoute';
 import VendorRegistration from './pages/VendorRegistration/VendorRegistration';
 import Profile from './pages/Dashboard/Profile';
 import ProductDetails from './pages/ProductDetails/ProductDetails';
+import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
+import VendorThankYou from './pages/VendorRegistration/VendorThankYou';
+import SellerPortal from './pages/SellerPortal/SellerPortal';
 
 
 function App() {
@@ -34,6 +37,9 @@ function App() {
             <Route path="/vendor-registration" element={<VendorRegistration />} />
             <Route path="/profile" element={<Profile />} />
             <Route path ="/product/:id" element={<ProductDetails />} />
+            <Route path = "/admin" element={<AdminDashboard />} />
+            <Route path = "/vendor-confirmation" element={<VendorThankYou />} />
+            <Route path = "/seller-portal" element={<SellerPortal />} />
           </Route>
         </Routes>
       </div>

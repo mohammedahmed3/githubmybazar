@@ -6,9 +6,9 @@ const Signup = ({ onToggleForm, onSignup }) => {
     firstName: '',
     lastName: '',
     email: '',
+    phone: '',
     password: '',
     confirmPassword: '',
-    userType: 'shopper'
   });
 
   const handleChange = (e) => {
@@ -73,18 +73,17 @@ const Signup = ({ onToggleForm, onSignup }) => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="userType" className="form-label">I want to</label>
-          <select
-            id="userType"
-            name="userType"
-            value={formData.userType}
+          <label htmlFor="phoneNumber" className="form-label">Phone Number</label>
+          <input
+            type="tel"
+            id="phoneNumber"
+            name="phoneNumber"
+            value={formData.phone}
             onChange={handleChange}
             className="form-input"
-          >
-            <option value="shopper">Shop on Big Bazzar</option>
-            <option value="seller">Sell on Big Bazzar</option>
-          </select>
-        </div>
+            placeholder="Enter your phone number"
+          />
+      </div>
 
         <div className="form-group">
           <label htmlFor="password" className="form-label">Password</label>

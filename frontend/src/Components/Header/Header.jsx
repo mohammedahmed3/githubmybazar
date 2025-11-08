@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MenuIcon, XIcon } from "@heroicons/react/outline";
 import { useNavigate } from "react-router-dom";
-import { User, ShoppingCart, LogOut, LayoutDashboard } from "lucide-react";
+import { User, ShoppingCart, LogOut, LayoutDashboard, Store } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../services/supabase-client";
 
@@ -10,7 +10,8 @@ export default function Header({ Logo }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
+  const isSeller = userProfile?.role === 'seller';
 
   const handleNavigation = (path) => {
     navigate(path);
@@ -86,12 +87,25 @@ export default function Header({ Logo }) {
           >
             Products
           </button>
+          
+          {/* SELLER PORTAL LINK - Only show for sellers */}
+          {isSeller && (
+            <button
+              onClick={() => handleNavigation("/seller-portal")}
+              className="block py-3 px-6 lg:py-2 lg:px-4 text-green-700 hover:text-green-600 font-medium transition-all duration-200 hover:bg-green-50 lg:hover:bg-transparent rounded-lg lg:rounded-none border-b border-gray-100 lg:border-none w-full lg:w-auto text-left lg:text-center"
+            >
+              <Store className="w-4 h-4 inline mr-1" />
+              Seller Portal
+            </button>
+          )}
+          
           <button
             onClick={() => handleNavigation("/contact")}
             className="block py-3 px-6 lg:py-2 lg:px-4 text-gray-700 hover:text-teal-600 font-medium transition-all duration-200 hover:bg-teal-50 lg:hover:bg-transparent rounded-lg lg:rounded-none border-b border-gray-100 lg:border-none w-full lg:w-auto text-left lg:text-center"
           >
             Contact Us
           </button>
+          
           <button
             onClick={() => handleNavigation("/cart")}
             className="block py-3 px-6 lg:py-2 lg:px-4 text-gray-700 hover:text-teal-600 transition-all duration-200 hover:bg-teal-50 lg:hover:bg-transparent rounded-lg lg:rounded-none border-b border-gray-100 lg:border-none w-full lg:w-auto text-left lg:text-center"
@@ -118,6 +132,11 @@ export default function Header({ Logo }) {
                 <div className="px-4 py-3 bg-gradient-to-r from-teal-50 to-blue-50 border-b border-teal-100">
                   <p className="text-xs text-teal-600 font-medium">Signed in as</p>
                   <p className="text-sm font-semibold text-gray-900 truncate">{user.email}</p>
+                  {isSeller && (
+                    <span className="inline-block mt-1 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">
+                      Seller
+                    </span>
+                  )}
                 </div>
                 
                 {/* Dashboard Button */}
@@ -131,6 +150,20 @@ export default function Header({ Logo }) {
                   <LayoutDashboard size={18} className="text-teal-500" />
                   <span className="font-medium">Dashboard</span>
                 </button>
+                
+                {/* SELLER PORTAL Button - Only show for sellers */}
+                {isSeller && (
+                  <button
+                    onClick={() => {
+                      setIsDropdownOpen(false);
+                      navigate("/seller-portal");
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-green-700 hover:bg-green-50 transition-all duration-200 border-b border-gray-100"
+                  >
+                    <Store size={18} className="text-green-500" />
+                    <span className="font-medium">Seller Portal</span>
+                  </button>
+                )}
                 
                 {/* Logout Button */}
                 <button

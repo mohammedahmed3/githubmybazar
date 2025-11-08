@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AuthPage.css';
 import { supabase } from '../../services/supabase-client'
+import { useAuth } from '../../context/AuthContext';
 
 
 const AuthPage = () => {
@@ -27,7 +28,6 @@ const AuthPage = () => {
       userType: 'customer'
     });
   };
-
   const handleChange = (e) => {
     setFormData({
       ...formData,
