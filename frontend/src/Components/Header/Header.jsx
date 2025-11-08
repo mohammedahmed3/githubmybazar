@@ -3,6 +3,7 @@ import { MenuIcon, XIcon } from "@heroicons/react/outline";
 import { useNavigate } from "react-router-dom";
 import { User, ShoppingCart, LogOut, LayoutDashboard, Store } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useUserProfile } from "../../hooks/useUserProfile"; // Import the hook
 import { supabase } from "../../services/supabase-client";
 
 export default function Header({ Logo }) {
@@ -10,7 +11,8 @@ export default function Header({ Logo }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
-  const { user, userProfile } = useAuth();
+  const { user } = useAuth();
+  const { userProfile, loading: profileLoading } = useUserProfile(); // Use the hook
   const isSeller = userProfile?.role === 'seller';
 
   const handleNavigation = (path) => {
@@ -42,6 +44,20 @@ export default function Header({ Logo }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Show loading state for user profile
+  if (profileLoading) {
+    return (
+      <header className="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-white/80 border-b border-gray-200/50 shadow-sm">
+        <nav className="container mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center cursor-pointer">
+            <Logo />
+          </div>
+          <div className="animate-pulse bg-gray-200 h-6 w-24 rounded"></div>
+        </nav>
+      </header>
+    );
+  }
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-white/80 border-b border-gray-200/50 shadow-sm">
