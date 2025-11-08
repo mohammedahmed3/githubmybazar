@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-import { supabase } from '../../services/supabase-client'
-
+import { supabase } from '../../services/supabase-client';
 
 const VendorRegistration = () => {
   const [formData, setFormData] = useState({
@@ -18,8 +16,6 @@ const VendorRegistration = () => {
     yearsInBusiness: '',
     website: '',
     socialMedia: '',
-    bankAccountNumber: '',
-    ifscCode: '',
     termsAccepted: false
   });
 
@@ -74,20 +70,20 @@ const VendorRegistration = () => {
     setIsSubmitting(true);
 
     try {
-      
       const {
-          data: { user },
-          error: userError,
+        data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
 
       if (userError) {
         alert('❌ User must be authenticated before submitting form. Please try again after signed in.');
-        throw new userError;
-    }
+        throw userError;
+      }
+      
       if (!user) {
         alert('❌ User must be authenticated before submitting form. Please try again after signed in.');
         throw new Error("User not logged in.");
-    }
+      }
 
       const { data, error } = await supabase
         .from('sellers')
@@ -105,14 +101,16 @@ const VendorRegistration = () => {
           years_in_business: parseInt(formData.yearsInBusiness) || 0,
           website_url: formData.website,
           social_media_link: formData.socialMedia,
+          status: 'pending', // Add status field for approval workflow
           created_at: new Date().toISOString()
         }]);
 
       if (error) throw error;
 
-      alert('✅ Thank you for your interest! Our team will contact you within 24 hours.');
+      alert('✅ Thank you for your application! Our team will review it and contact you within 24 hours.');
       console.log('Vendor registration saved:', data);
 
+      // Reset form
       setFormData({
         businessName: '',
         businessType: '',
@@ -126,20 +124,17 @@ const VendorRegistration = () => {
         yearsInBusiness: '',
         website: '',
         socialMedia: '',
-        bankAccountNumber: '',
-        ifscCode: '',
         termsAccepted: false
-    });
+      });
 
-    navigate('/dash');
-  } catch (err) {
-    console.error('Error submitting vendor registration:', err.message);
-    alert('❌ Something went wrong while submitting your form. Please try again.');
-  } finally {
-    setIsSubmitting(false);
-  }
-};
-
+      navigate('/vendor-confirmation');
+    } catch (err) {
+      console.error('Error submitting vendor registration:', err.message);
+      alert('❌ Something went wrong while submitting your form. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const nextStep = () => setCurrentStep(prev => prev + 1);
   const prevStep = () => setCurrentStep(prev => prev - 1);
@@ -162,7 +157,7 @@ const VendorRegistration = () => {
           <div className="flex justify-between mb-2">
             <span className="text-sm font-medium text-teal-600">Business Info</span>
             <span className="text-sm font-medium text-teal-600">Product Details</span>
-            <span className="text-sm font-medium text-teal-600">Bank Details</span>
+            <span className="text-sm font-medium text-teal-600">Review & Submit</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div 
@@ -374,49 +369,55 @@ const VendorRegistration = () => {
             </div>
           )}
 
-          {/* Step 3: Bank Details */}
+          {/* Step 3: Review & Submit */}
           {currentStep === 3 && (
             <div className="space-y-6">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-6">Bank Details</h2>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-6">Review Your Application</h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Bank Account Number *
-                  </label>
-                  <input
-                    type="text"
-                    name="bankAccountNumber"
-                    value={formData.bankAccountNumber}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
-                    placeholder="Enter account number"
-                  />
+              <div className="bg-teal-50 border border-teal-200 rounded-lg p-6">
+                <h3 className="font-semibold text-teal-800 mb-4">Application Summary</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <strong className="text-gray-700">Business Name:</strong>
+                    <p className="text-gray-600">{formData.businessName}</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-700">Business Type:</strong>
+                    <p className="text-gray-600">{formData.businessType}</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-700">Contact Person:</strong>
+                    <p className="text-gray-600">{formData.contactPerson}</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-700">Email:</strong>
+                    <p className="text-gray-600">{formData.email}</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-700">Phone:</strong>
+                    <p className="text-gray-600">{formData.phone}</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-700">Categories:</strong>
+                    <p className="text-gray-600">{formData.productCategories.join(', ') || 'None selected'}</p>
+                  </div>
                 </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    IFSC Code *
-                  </label>
-                  <input
-                    type="text"
-                    name="ifscCode"
-                    value={formData.ifscCode}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
-                    placeholder="SBIN0000123"
-                  />
+                
+                <div className="mt-4">
+                  <strong className="text-gray-700">Business Description:</strong>
+                  <p className="text-gray-600 mt-1">{formData.businessDescription}</p>
                 </div>
               </div>
 
-              <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
-                <h3 className="font-semibold text-teal-800 mb-2">Why we need this information?</h3>
-                <p className="text-sm text-teal-700">
-                  Your bank details are required for secure payment processing and timely settlements. 
-                  All information is encrypted and stored securely.
-                </p>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="font-semibold text-blue-800 mb-2">What happens next?</h3>
+                <ul className="text-sm text-blue-700 list-disc list-inside space-y-1">
+                  <li>Our team will review your application within 24 hours</li>
+                  <li>You'll receive an email with the approval decision</li>
+                  <li>Once approved, we'll guide you through the onboarding process</li>
+                  <li>Banking details will be collected during the onboarding phase</li>
+                </ul>
               </div>
 
               <div className="flex items-start space-x-3">
