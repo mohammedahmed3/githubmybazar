@@ -95,7 +95,7 @@ const ensureCartExists = async () => {
 };
 
 // Handles adding a product to the cart
-const handleAddToCart = async (productId, quantity) => {
+const handleAddToCart = async (productId, quantity = 1) => {
   try {
     const cart = await ensureCartExists();
 
@@ -117,14 +117,7 @@ const handleAddToCart = async (productId, quantity) => {
 
       if (updateErr) throw updateErr;
     } else {
-      console.log({
-  cartId: cart.id,
-  productId,
-  quantity,
-  typeofCart: typeof cart,
-  typeofProductId: typeof productId,
-  typeofQuantity: typeof quantity
-});
+      
       const { error: insertErr } = await supabase
         .from("cart_items")
         .insert([{ cart_id: cart.id, product_id: productId, quantity }]);

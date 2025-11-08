@@ -5,7 +5,6 @@ import AuthPage from './pages/AuthPage';
 import ContactPage from './pages/ContactPage/ContactPage';
 import './App.css';
 import Products from './pages/Products/Products';
-import Header from './components/Header';
 import Categories from './pages/Categories/Categories';
 import CategoryDetails from './pages/CategoryDetails/CategoryDetails';
 import Layout from './Components/Layout/Layout';

@@ -1,5 +1,5 @@
 import React from 'react';
-import Hero from '../../components/Hero';
+import Hero from '../../Components/Hero/Hero';
 import Whatsapp from '../../Components/Whatsapp';
 import './LandingPage.css';
 
