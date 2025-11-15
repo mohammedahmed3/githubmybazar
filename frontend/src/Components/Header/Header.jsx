@@ -3,8 +3,9 @@ import { MenuIcon, XIcon } from "@heroicons/react/outline";
 import { useNavigate } from "react-router-dom";
 import { User, ShoppingCart, LogOut, LayoutDashboard, Store } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { useUserProfile } from "../../hooks/useUserProfile"; // Import the hook
+import { useUserProfile } from "../../hooks/useUserProfile";
 import { supabase } from "../../services/supabase-client";
+import { useCart } from "../../context/CartContext";
 
 export default function Header({ Logo }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -12,8 +13,9 @@ export default function Header({ Logo }) {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { userProfile, loading: profileLoading } = useUserProfile(); // Use the hook
+  const { userProfile, loading: profileLoading } = useUserProfile();
   const isSeller = userProfile?.role === 'seller';
+  const { itemsCount } = useCart();
 
   const handleNavigation = (path) => {
     navigate(path);
@@ -122,13 +124,23 @@ export default function Header({ Logo }) {
             Contact Us
           </button>
           
-          <button
-            onClick={() => handleNavigation("/cart")}
-            className="block py-3 px-6 lg:py-2 lg:px-4 text-gray-700 hover:text-teal-600 transition-all duration-200 hover:bg-teal-50 lg:hover:bg-transparent rounded-lg lg:rounded-none border-b border-gray-100 lg:border-none w-full lg:w-auto text-left lg:text-center"
-          >
-            <ShoppingCart className="w-5 h-5 inline" />
-            <span className="ml-2 lg:hidden">Cart</span>
-          </button>
+          {/* Cart Button with Badge */}
+          <div className="relative">
+            <button
+              onClick={() => handleNavigation("/cart")}
+              className="block py-3 px-6 lg:py-2 lg:px-4 text-gray-700 hover:text-teal-600 transition-all duration-200 hover:bg-teal-50 lg:hover:bg-transparent rounded-lg lg:rounded-none border-b border-gray-100 lg:border-none w-full lg:w-auto text-left lg:text-center"
+            >
+              <div className="relative">
+                <ShoppingCart className="w-5 h-5 inline" />
+                {itemsCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                    {itemsCount}
+                  </span>
+                )}
+              </div>
+              <span className="ml-2 lg:hidden">Cart</span>
+            </button>
+          </div>
 
           {/* User Dropdown */}
           <div className="relative" ref={dropdownRef}>

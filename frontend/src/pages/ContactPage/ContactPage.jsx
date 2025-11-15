@@ -26,23 +26,38 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Form submitted:', formData);
-      alert('Thank you for your message! We will get back to you within 24 hours.');
-      setFormData({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
-        queryType: 'general'
+  
+    try {
+      const response = await fetch("https://formspree.io/f/mgvreplj", {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+        },
+        body: new FormData(e.target),
       });
-      setIsSubmitting(false);
-    }, 1000);
+  
+      if (response.ok) {
+        alert("✅ Thank you for your message! We’ll get back to you within 24 hours.");
+        setFormData({
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          subject: '',
+          message: '',
+          queryType: 'general'
+        });
+      } else {
+        alert("❌ Something went wrong. Please try again later.");
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+      alert("❌ Network error. Please try again later.");
+    }
+  
+    setIsSubmitting(false);
   };
+  
 
   const handleGoHome = () => {
     navigate('/');

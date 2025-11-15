@@ -17,6 +17,7 @@ import ProductDetails from './pages/ProductDetails/ProductDetails';
 import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
 import VendorThankYou from './pages/VendorRegistration/VendorThankYou';
 import SellerPortal from './pages/SellerPortal/SellerPortal';
+import Cart from './pages/Cart/Cart';
 
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
             <Route path = "/admin" element={<AdminDashboard />} />
             <Route path = "/vendor-confirmation" element={<VendorThankYou />} />
             <Route path = "/seller-portal" element={<SellerPortal />} />
+            <Route path = "/cart" element={<Cart />} />
           </Route>
         </Routes>
       </div>
