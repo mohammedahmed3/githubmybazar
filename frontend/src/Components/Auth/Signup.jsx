@@ -25,7 +25,7 @@ const Signup = ({ onToggleForm, onSignup }) => {
 
   return (
     <div className="auth-form-container">
-      <h2 className="auth-title">Join Big Bazzar</h2>
+      <h2 className="auth-title">Join Big Bazzaar</h2>
       <p className="auth-subtitle">Create your account</p>
       
       <form className="auth-form" onSubmit={handleSubmit}>

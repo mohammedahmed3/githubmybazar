@@ -31,10 +31,10 @@ const SellerPortal = () => {
     try {
       // const { data: { user } } = await supabase.auth.getUser();
       
-      if (!user) {
-        alert('Please login to access seller portal');
-        return;
-      }
+      // if (!user) {
+      //   alert('Please login to access seller portal');
+      //   return;
+      // }
 
       // Fetch seller profile
       // const { data: seller, error: sellerError } = await supabase
@@ -49,7 +49,7 @@ const SellerPortal = () => {
       //   return;
       // }
 
-      setSellerProfile(seller);
+      // setSellerProfile(seller);
 
       // Fetch seller's products
       // const { data: sellerProducts, error: productsError } = await supabase

@@ -111,7 +111,7 @@ export default function Dashboard() {
           <div>
             <div className="mb-8">
               <h2 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-                Big Bazzar
+                Big Bazzaar
               </h2>
               <p className="text-sm text-gray-500 mt-1">Dashboard</p>
             </div>
@@ -139,7 +139,7 @@ export default function Dashboard() {
         <div>
           <div className="mb-8">
             <h2 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-              Big Bazzar
+              Big Bazzaar
             </h2>
             <p className="text-sm text-gray-500 mt-1">Dashboard</p>
           </div>

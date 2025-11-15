@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabase-client"; 
+import { useCart } from "../../context/CartContext";
 import { 
   Star, 
   ArrowLeft, 
@@ -11,30 +12,54 @@ import {
   Shield, 
   RotateCcw,
   Plus,
-  Minus
+  Minus,
+  CheckCircle,
+  AlertCircle,
+  Store
 } from "lucide-react";
 
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { addToCart, isInCart, getItemQuantity } = useCart();
+  
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [cartStatus, setCartStatus] = useState({ 
+    loading: false, 
+    success: false, 
+    error: null 
+  });
+  const [storeInfo, setStoreInfo] = useState(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        // Fetch product from Supabase
-        console.log(id);
+        // Fetch product without the problematic stores join
         const { data: productData, error } = await supabase
           .from("products")
           .select("*")
           .eq("id", id)
           .single();
+          
         if (error) throw error;
         if (!productData) throw new Error("Product not found");
+
+        // Fetch store info separately if store_id exists
+        if (productData.store_id) {
+          const { data: store, error: storeError } = await supabase
+            .from("stores")
+            .select("name, domain")
+            .eq("id", productData.store_id)
+            .single();
+          
+          if (!storeError && store) {
+            setStoreInfo(store);
+          }
+        }
 
         // If images are stored in bucket, generate public URLs
         let images = [];
@@ -61,96 +86,94 @@ const ProductDetails = () => {
     fetchProduct();
   }, [id]);
 
-  // const handleAddToCart = () => {
-  //   // Add to cart logic here
-  //   console.log(`Added ${quantity} of ${product.name} to cart`);
-  //   alert(`Added ${quantity} ${product.name} to cart!`);
-  // };
-
-  // Ensures a cart exists for the logged-in user
-const ensureCartExists = async () => {
-  const { data: { user }, error: userErr } = await supabase.auth.getUser();
-  if (userErr) throw userErr;
-  if (!user) throw new Error("User not logged in");
-
-  // Check if a cart already exists
-  let { data: cart, error: cartErr } = await supabase
-    .from("carts")
-    .select("*")
-    .eq("customer_id", user.id)
-    .single();
-
-  if (cartErr && cartErr.code !== "PGRST116") throw cartErr; // ignore "not found"
-  if (cart) return cart;
-
-  // Create a new cart
-  const { data: newCart, error: createErr } = await supabase
-    .from("carts")
-    .insert([{ customer_id: user.id }])
-    .select()
-    .single();
-
-  if (createErr) throw createErr;
-  return newCart;
-};
-
-// Handles adding a product to the cart
-const handleAddToCart = async (productId, quantity = 1) => {
-  try {
-    const cart = await ensureCartExists();
-
-    // Increment quantity if product already exists in cart
-    const { data: existingItem } = await supabase
-      .from("cart_items")
-      .select("*")
-      .eq("cart_id", cart.id)
-      .eq("product_id", productId)
-      .single();
-
-    if (existingItem) {
-      // Update quantity
-      const { error: updateErr } = await supabase
-        .from("cart_items")
-        .update({ quantity: existingItem.quantity + quantity })
-        .eq("cart_id", cart.id)
-        .eq("product_id", productId);
-
-      if (updateErr) throw updateErr;
-    } else {
+  // Enhanced add to cart with proper error handling and loading states
+  const handleAddToCart = async () => {
+    if (!product) return;
+    
+    setCartStatus({ loading: true, success: false, error: null });
+    
+    try {
+      const success = await addToCart(product.id, quantity, product);
       
-      const { error: insertErr } = await supabase
-        .from("cart_items")
-        .insert([{ cart_id: cart.id, product_id: productId, quantity }]);
-
-      if (insertErr) throw insertErr;
+      if (success) {
+        setCartStatus({ 
+          loading: false, 
+          success: true, 
+          error: null 
+        });
+        
+        // Auto-hide success message after 3 seconds
+        setTimeout(() => {
+          setCartStatus(prev => ({ ...prev, success: false }));
+        }, 3000);
+      }
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      setCartStatus({ 
+        loading: false, 
+        success: false, 
+        error: "An unexpected error occurred" 
+      });
     }
-
-    alert("Added to cart!");
-  } catch (err) {
-    console.error("Error adding to cart:", err);
-    alert("Failed to add to cart. Make sure you're logged in.");
-  }
-};
-
-  const handleBuyNow = () => {
-    // Buy now logic here
-    console.log(`Buying ${quantity} of ${product.name}`);
-    alert(`Proceeding to checkout with ${quantity} ${product.name}`);
   };
 
+  const handleBuyNow = async () => {
+    // First add to cart, then navigate to checkout
+    await handleAddToCart();
+    if (cartStatus.success) {
+      navigate("/checkout");
+    }
+  };
+
+  // Get current cart quantity for this product
+  const currentCartQuantity = getItemQuantity(product?.id);
+
   const renderStars = (rating) => {
+    const actualRating = rating || 4.5;
     return (
       <div className="flex items-center gap-1">
         {[...Array(5)].map((_, i) => (
           <Star
             key={i}
             size={18}
-            className={i < Math.floor(rating) ? "fill-amber-400 text-amber-400" : "text-gray-300"}
+            className={i < Math.floor(actualRating) ? "fill-amber-400 text-amber-400" : "text-gray-300"}
           />
         ))}
-        <span className="text-gray-600 ml-2">({rating})</span>
+        <span className="text-gray-600 ml-2">({actualRating})</span>
       </div>
     );
+  };
+
+  // Status message component
+  const StatusMessage = () => {
+    if (cartStatus.loading) {
+      return (
+        <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-3 rounded-lg">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+          Adding to cart...
+        </div>
+      );
+    }
+    
+    if (cartStatus.success) {
+      return (
+        <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg">
+          <CheckCircle size={18} />
+          Added to cart successfully!
+        </div>
+      );
+    }
+    
+    if (cartStatus.error) {
+      return (
+        <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg">
+          <AlertCircle size={18} />
+          {cartStatus.error}
+        </div>
+      );
+    }
+    
+    return null;
   };
 
   if (loading)
@@ -202,12 +225,9 @@ const handleAddToCart = async (productId, quantity = 1) => {
             Categories
           </Link>
           <span className="text-gray-400">/</span>
-          <Link 
-            to={`/category/${product.category}`} 
-            className="text-teal-600 hover:text-teal-700 transition-colors capitalize"
-          >
-            {product.category}
-          </Link>
+          <span className="text-gray-600 capitalize">
+            {product.category_id || 'Product'}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -248,20 +268,24 @@ const handleAddToCart = async (productId, quantity = 1) => {
 
           {/* Product Info */}
           <div className="space-y-6">
-            {/* Header */}
+            {/* Header with Store Info */}
             <div>
+              {storeInfo && (
+                <div className="flex items-center gap-2 mb-3">
+                  <Store size={16} className="text-teal-600" />
+                  <span className="text-teal-600 font-medium">{storeInfo.name}</span>
+                </div>
+              )}
               <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3">
                 {product.name}
               </h1>
               <div className="flex items-center gap-4 mb-4">
                 {renderStars(product.rating)}
                 <span className="text-gray-500">•</span>
-                <span className="text-gray-600">{product.reviews?.length || 124} reviews</span>
+                <span className="text-gray-600">{product.review_count || 124} reviews</span>
                 <span className="text-gray-500">•</span>
-                <span className={`font-medium ${
-                  product.stock > 10 ? 'text-green-600' : 'text-amber-600'
-                }`}>
-                  {product.stock} in stock
+                <span className="text-green-600 font-medium">
+                  In Stock
                 </span>
               </div>
               <p className="text-gray-600 leading-relaxed">
@@ -275,16 +299,21 @@ const handleAddToCart = async (productId, quantity = 1) => {
                 <span className="text-3xl font-bold text-teal-600">
                   ${product.price}
                 </span>
-                {product.discountPercentage > 0 && (
+                {product.discount_percentage > 0 && (
                   <>
                     <span className="text-xl text-gray-500 line-through">
-                      ${(product.price / (1 - product.discountPercentage / 100)).toFixed(2)}
+                      ${(product.price / (1 - product.discount_percentage / 100)).toFixed(2)}
                     </span>
                     <span className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-                      Save {Math.round(product.discountPercentage)}%
+                      Save {Math.round(product.discount_percentage)}%
                     </span>
                   </>
                 )}
+              </div>
+
+              {/* Status Messages */}
+              <div className="mb-4">
+                <StatusMessage />
               </div>
 
               {/* Quantity Selector */}
@@ -293,7 +322,8 @@ const handleAddToCart = async (productId, quantity = 1) => {
                 <div className="flex items-center gap-3 bg-gray-100 rounded-xl px-3 py-2">
                   <button
                     onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
-                    className="p-1 rounded-lg hover:bg-gray-200 transition-colors"
+                    disabled={cartStatus.loading}
+                    className="p-1 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Minus size={16} />
                   </button>
@@ -302,25 +332,35 @@ const handleAddToCart = async (productId, quantity = 1) => {
                   </span>
                   <button
                     onClick={() => setQuantity(prev => prev + 1)}
-                    className="p-1 rounded-lg hover:bg-gray-200 transition-colors"
+                    disabled={cartStatus.loading}
+                    className="p-1 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Plus size={16} />
                   </button>
                 </div>
+                
+                {/* Show current cart quantity */}
+                {currentCartQuantity > 0 && (
+                  <span className="text-sm text-teal-600 font-medium">
+                    ({currentCartQuantity} in cart)
+                  </span>
+                )}
               </div>
 
               {/* Action Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
-                  onClick={() => handleAddToCart(product.id, 1)}
-                  className="flex items-center justify-center gap-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white py-4 rounded-xl hover:from-teal-600 hover:to-blue-600 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl"
+                  onClick={handleAddToCart}
+                  disabled={cartStatus.loading}
+                  className="flex items-center justify-center gap-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white py-4 rounded-xl hover:from-teal-600 hover:to-blue-600 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ShoppingBag size={20} />
-                  Add to Cart
+                  {cartStatus.loading ? 'Adding...' : 'Add to Cart'}
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className="flex items-center justify-center gap-2 bg-white border-2 border-teal-500 text-teal-600 py-4 rounded-xl hover:bg-teal-50 transition-all duration-300 font-semibold"
+                  disabled={cartStatus.loading}
+                  className="flex items-center justify-center gap-2 bg-white border-2 border-teal-500 text-teal-600 py-4 rounded-xl hover:bg-teal-50 transition-all duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Buy Now
                 </button>
@@ -330,7 +370,8 @@ const handleAddToCart = async (productId, quantity = 1) => {
               <div className="flex gap-4 mt-4">
                 <button
                   onClick={() => setIsWishlisted(!isWishlisted)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                  disabled={cartStatus.loading}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all disabled:opacity-50 ${
                     isWishlisted 
                       ? 'bg-red-50 text-red-600 border border-red-200' 
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -339,7 +380,10 @@ const handleAddToCart = async (productId, quantity = 1) => {
                   <Heart size={18} className={isWishlisted ? 'fill-red-600' : ''} />
                   {isWishlisted ? 'Wishlisted' : 'Add to Wishlist'}
                 </button>
-                <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
+                <button 
+                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50"
+                  disabled={cartStatus.loading}
+                >
                   <Share2 size={18} />
                   Share
                 </button>
@@ -370,21 +414,19 @@ const handleAddToCart = async (productId, quantity = 1) => {
               <h3 className="font-semibold text-gray-800 mb-4">Product Details</h3>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-600">Brand:</span>
-                  <span className="font-medium ml-2">{product.brand || 'Unknown'}</span>
+                  <span className="text-gray-600">SKU:</span>
+                  <span className="font-medium ml-2">{product.sku || product.id}</span>
                 </div>
                 <div>
                   <span className="text-gray-600">Category:</span>
-                  <span className="font-medium ml-2 capitalize">{product.category}</span>
+                  <span className="font-medium ml-2 capitalize">{product.category_id || 'General'}</span>
                 </div>
-                <div>
-                  <span className="text-gray-600">SKU:</span>
-                  <span className="font-medium ml-2">{product.id}</span>
-                </div>
-                <div>
-                  <span className="text-gray-600">Weight:</span>
-                  <span className="font-medium ml-2">{product.weight || 'N/A'}</span>
-                </div>
+                {storeInfo && (
+                  <div className="col-span-2">
+                    <span className="text-gray-600">Sold by:</span>
+                    <span className="font-medium ml-2">{storeInfo.name}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
