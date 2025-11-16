@@ -83,7 +83,7 @@ const ContactPage = () => {
                     <div className="method-icon">📧</div>
                     <div className="method-info">
                       <h3>Email Us</h3>
-                      <p>support@bigbazzar.com</p>
+                      <p>info@big-bazzaar.com</p>
                       <span>We'll reply within 24 hours</span>
                     </div>
                   </div>
@@ -92,7 +92,7 @@ const ContactPage = () => {
                     <div className="method-icon">📞</div>
                     <div className="method-info">
                       <h3>Call Us</h3>
-                      <p>+1 (555) 123-4567</p>
+                      <p>1-877-7BigBaz (1-877-722-4229)</p>
                       <span>Mon-Fri from 8am to 6pm</span>
                     </div>
                   </div>
