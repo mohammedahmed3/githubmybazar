@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
 
+import { supabase } from '../../services/supabase-client'
+
 // Cart Item Component
 const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
     const product = item.product || {
@@ -66,10 +68,54 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
       </div>
     );
   };
+
 // Main Cart Page Component
 const Cart = () => {
   const navigate = useNavigate();
   const { items, updateQuantity, removeFromCart, total, itemsCount, clearCart, isLoading } = useCart();
+
+  const [isProcessing, setIsProcessing] = React.useState(false);
+
+  const handleCheckout = async () => {
+    try {
+      setIsProcessing(true);
+
+      // Get logged-in user session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        alert("You must be logged in to proceed to payment");
+        return;
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ items }), 
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data?.url) {
+        window.location.href = data.url;
+      } else {
+        console.error("Stripe error:", data);
+        alert(data.error || "Failed to create Stripe Checkout session");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+
 
   if (isLoading) {
     return (
@@ -187,10 +233,11 @@ const Cart = () => {
               </div>
 
               <button
-                onClick={() => navigate('/checkout')}
+                onClick={handleCheckout}
+                disabled={isProcessing}
                 className="w-full bg-gradient-to-r from-teal-500 to-blue-500 text-white py-3 rounded-lg hover:from-teal-600 hover:to-blue-600 transition-all font-medium shadow-lg"
               >
-                Proceed to Checkout
+                {isProcessing ? "Redirecting..." : "Proceed to Payment"}
               </button>
 
               <button
