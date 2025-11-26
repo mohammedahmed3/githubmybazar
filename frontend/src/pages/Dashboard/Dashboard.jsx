@@ -92,10 +92,10 @@ export default function Dashboard() {
 
   // Mock data
   const stats = [
-    { icon: ShoppingBag, value: '12', label: 'Total Orders', color: 'bg-blue-100 text-blue-600' },
-    { icon: Heart, value: '8', label: 'Wishlist Items', color: 'bg-pink-100 text-pink-600' },
-    { icon: CreditCard, value: '$1,247', label: 'Total Spent', color: 'bg-green-100 text-green-600' },
-    { icon: Star, value: '4.8', label: 'Avg Rating', color: 'bg-amber-100 text-amber-600' }
+    { icon: ShoppingBag, value: '0', label: 'Total Orders', color: 'bg-blue-100 text-blue-600' },
+    { icon: Heart, value: '0', label: 'Wishlist Items', color: 'bg-pink-100 text-pink-600' },
+    { icon: CreditCard, value: '0', label: 'Total Spent', color: 'bg-green-100 text-green-600' },
+    { icon: Star, value: '0', label: 'Avg Rating', color: 'bg-amber-100 text-amber-600' }
   ];
 
   const recentOrders = [
@@ -238,55 +238,36 @@ export default function Dashboard() {
               </div>
               <div className="flex justify-between py-2">
                 <span className="font-medium text-gray-800">Loyalty Points:</span>
-                <span className="text-teal-600 font-semibold">1,250 pts</span>
+                <span className="text-teal-600 font-semibold">0 pts</span>
               </div>
             </div>
           </div>
 
-          {/* Recent Orders */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/40">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-teal-500" />
-                Recent Orders
-              </h2>
-              <a href="#" className="text-teal-600 hover:text-teal-700 font-medium text-sm transition-colors">
-                View All →
-              </a>
-            </div>
+{/* Recent Orders */}
+<div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/40">
+  {/* Header */}
+  <div className="flex items-center justify-between mb-6">
+    <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+      <ShoppingBag className="w-5 h-5 text-teal-500" />
+      Recent Orders
+    </h2>
+    <a href="#" className="text-teal-600 hover:text-teal-700 font-medium text-sm transition-colors">
+      View All →
+    </a>
+  </div>
 
-            <div className="space-y-4">
-              {recentOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl p-4 hover:shadow-md transition-all duration-200 border border-teal-100/50"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="p-2 bg-teal-100 rounded-lg">
-                      <Package className="w-5 h-5 text-teal-600" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-800">{order.id}</p>
-                      <p className="text-sm text-gray-500">{order.date} • {order.items} items</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-gray-800">{order.amount}</p>
-                    <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                      order.status === 'Delivered' 
-                        ? 'bg-green-100 text-green-800'
-                        : order.status === 'Shipped'
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}>
-                      {order.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+  {/* No Orders Box */}
+    <div className="space-y-4">
+      <div className="flex flex-col items-center justify-center bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl p-6 border border-teal-100/50">
+        <Package className="w-8 h-8 text-teal-600 mb-3" />
+        <p className="font-semibold text-gray-700">No Previous Orders</p>
+        <p className="text-sm text-gray-500">You haven't placed any orders yet.</p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+          
 
         {/* Quick Actions */}
         <div className="mt-8 bg-white/80 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/40">
