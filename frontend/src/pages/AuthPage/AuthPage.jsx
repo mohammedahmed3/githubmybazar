@@ -76,6 +76,18 @@ const AuthPage = () => {
       alert('Signup failed: ' + error.message);
       console.error(error);
     } else {
+      const emailPayload = {
+        email: formData.email,
+        firstName: formData.firstName,
+        userId: data?.user?.id ?? null,
+        type: 'confirmation'
+      };
+      const { error: emailError } = await supabase.functions.invoke('send-confirmation', {
+        body: emailPayload
+      });
+      if (emailError) {
+        console.warn('Confirmation email failed:', emailError.message);
+      }
       alert('Signup successful! Please check your email for confirmation.');
       console.log('User:', data);
       navigate('/products');

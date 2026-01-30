@@ -8,21 +8,32 @@ import {
   Eye,
   Search,
   Filter,
-  Shield
+  Shield,
+  Mail,
+  RefreshCw,
+  Send
 } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('vendors');
   const [vendorRequests, setVendorRequests] = useState([]);
   const [contactMessages, setContactMessages] = useState([]);
+  const [emailLogs, setEmailLogs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedMessage, setSelectedMessage] = useState(null);
+  const [isEmailLoading, setIsEmailLoading] = useState(false);
 
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'emails') {
+      fetchEmailLogs();
+    }
+  }, [activeTab]);
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -53,6 +64,48 @@ const AdminDashboard = () => {
       alert('Error loading data');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchEmailLogs = async () => {
+    setIsEmailLoading(true);
+    try {
+      const { data: logs, error } = await supabase
+        .from('email_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      setEmailLogs(logs || []);
+    } catch (error) {
+      console.error('Error fetching email logs:', error);
+      alert('Error loading email logs');
+    } finally {
+      setIsEmailLoading(false);
+    }
+  };
+
+  const handleResendEmail = async (log) => {
+    setIsEmailLoading(true);
+    try {
+      const { error } = await supabase.functions.invoke('send-confirmation', {
+        body: {
+          email: log.email,
+          userId: log.user_id,
+          firstName: log.payload?.firstName || '',
+          type: log.type || 'confirmation',
+          resend: true
+        }
+      });
+      if (error) throw error;
+      await fetchEmailLogs();
+      alert('Email resent successfully.');
+    } catch (error) {
+      console.error('Error resending email:', error);
+      alert('Failed to resend email.');
+    } finally {
+      setIsEmailLoading(false);
     }
   };
 
@@ -257,6 +310,17 @@ const AdminDashboard = () => {
                 <MessageSquare className="h-5 w-5 mr-2" />
                 Contact Messages ({contactMessages.length})
               </button>
+              <button
+                onClick={() => setActiveTab('emails')}
+                className={`flex items-center py-4 px-6 border-b-2 font-medium text-sm ${
+                  activeTab === 'emails'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <Mail className="h-5 w-5 mr-2" />
+                Email Logs ({emailLogs.length})
+              </button>
             </nav>
           </div>
 
@@ -277,6 +341,15 @@ const AdminDashboard = () => {
                 onViewMessage={setSelectedMessage}
                 onMarkAsRead={markMessageAsRead}
                 onExport={() => exportData(contactMessages, 'contact_messages.csv')}
+              />
+            )}
+
+            {activeTab === 'emails' && (
+              <EmailLogsTab
+                logs={emailLogs}
+                isLoading={isEmailLoading}
+                onRefresh={fetchEmailLogs}
+                onResend={handleResendEmail}
               />
             )}
           </div>
@@ -462,6 +535,98 @@ const ContactMessagesTab = ({ messages, onViewMessage, onMarkAsRead }) => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const EmailLogsTab = ({ logs, isLoading, onRefresh, onResend }) => {
+  if (isLoading) {
+    return (
+      <div className="text-center py-12">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto"></div>
+        <p className="mt-4 text-gray-600">Loading email logs...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-lg font-semibold text-gray-900">Email Logs</h2>
+        <button
+          onClick={onRefresh}
+          className="flex items-center text-sm text-blue-600 hover:text-blue-900"
+        >
+          <RefreshCw className="h-4 w-4 mr-1" />
+          Refresh
+        </button>
+      </div>
+
+      {logs.length === 0 ? (
+        <div className="text-center py-12">
+          <Mail className="mx-auto h-12 w-12 text-gray-400" />
+          <h3 className="mt-2 text-sm font-medium text-gray-900">No emails yet</h3>
+          <p className="mt-1 text-sm text-gray-500">Email events will show up here.</p>
+        </div>
+      ) : (
+        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+          <table className="min-w-full divide-y divide-gray-300">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Email
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Type
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Sent
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {logs.map((log) => (
+                <tr key={log.id} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-gray-900">{log.email}</div>
+                    <div className="text-sm text-gray-500">{log.user_id || 'Guest'}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {log.type}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      log.status === 'sent'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {log.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {new Date(log.created_at).toLocaleString()}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button
+                      onClick={() => onResend(log)}
+                      className="text-blue-600 hover:text-blue-900 flex items-center"
+                    >
+                      <Send className="h-4 w-4 mr-1" />
+                      Resend
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
